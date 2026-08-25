@@ -26,6 +26,7 @@ export default function Catalog({ turtles }: { turtles: Turtle[] }) {
   const [year, setYear] = useState(initial.year);
   const [selectedId, setSelectedId] = useState<string | null>(initial.turtle);
   const [sightingIndex, setSightingIndex] = useState(0);
+  const [revealedIds, setRevealedIds] = useState<Set<string>>(() => new Set());
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const years = useMemo(() => [...new Set(turtles.flatMap((t) => t.sightings.map((s) => s.year)))].sort((a, b) => b - a), [turtles]);
@@ -73,6 +74,9 @@ export default function Catalog({ turtles }: { turtles: Turtle[] }) {
   }, [selected?.id]);
 
   function openTurtle(id: string) { setSightingIndex(0); setSelectedId(id); }
+  function revealTurtle(id: string) {
+    setRevealedIds((current) => new Set(current).add(id));
+  }
   function moveSelection(direction: number) {
     if (!selectedId || filtered.length < 2) return;
     const current = filtered.findIndex((turtle) => turtle.id === selectedId);
@@ -95,17 +99,24 @@ export default function Catalog({ turtles }: { turtles: Turtle[] }) {
         <label className="year-filter"><span>Observed in</span><select value={year} onChange={(e) => setYear(e.target.value)}><option>All</option>{years.map((item) => <option key={item}>{item}</option>)}</select></label>
       </div>
       <div className="results-heading"><p><strong>{filtered.length}</strong> {filtered.length === 1 ? "turtle" : "turtles"} in view</p>{(query || species !== "All" || year !== "All") && <button type="button" onClick={reset}>Reset filters</button>}</div>
-      {filtered.length ? <div className="turtle-grid">{filtered.map((turtle) =>
-        <button className="turtle-card" type="button" key={turtle.id} onClick={() => openTurtle(turtle.id)}>
-          <span className="card-image"><img src={turtle.primaryPhoto} alt={`${turtle.name}, ${turtle.species.toLowerCase()} turtle profile`} loading="lazy" /><span className={`species-badge ${turtle.species.toLowerCase()}`}>{turtle.species}</span><span className="view-cue" aria-hidden="true">View profile ↗</span></span>
-          <span className="card-copy"><strong>{turtle.name}</strong><span>{turtle.firstYear}—{turtle.lastYear}</span><span>{turtle.sightings.length} documented encounters</span></span>
-        </button>)}</div>
+      {filtered.length ? <div className="turtle-grid">{filtered.map((turtle) => {
+        const isRevealed = revealedIds.has(turtle.id);
+        return <article className={`turtle-card ${isRevealed ? "is-revealed" : "is-mystery"}`} key={turtle.id}>
+          <button className="card-open" type="button" onClick={() => openTurtle(turtle.id)} aria-label={`${isRevealed ? turtle.name : "Mystery turtle"}, open photo profile`}>
+            <span className="card-image"><img src={turtle.primaryPhoto} alt={`${isRevealed ? turtle.name : "Mystery"}, ${turtle.species.toLowerCase()} turtle profile`} loading="lazy" /><span className={`species-badge ${turtle.species.toLowerCase()}`}>{turtle.species}</span>{!isRevealed && <span className="mystery-mark" aria-hidden="true">?</span>}<span className="view-cue" aria-hidden="true">View profile ↗</span></span>
+            <span className="card-copy"><strong>{isRevealed ? turtle.name : "Mystery turtle"}</strong><span>{turtle.firstYear}—{turtle.lastYear}</span><span>{turtle.sightings.length} documented encounters</span></span>
+          </button>
+          <button className={`reveal-button${isRevealed ? " revealed" : ""}`} type="button" onClick={() => revealTurtle(turtle.id)} disabled={isRevealed} aria-live="polite">
+            <span aria-hidden="true">{isRevealed ? "✓" : "✦"}</span>{isRevealed ? "Name revealed" : "Reveal name"}
+          </button>
+        </article>;
+      })}</div>
       : <div className="empty-state"><span aria-hidden="true">◌</span><h2>No turtles surfaced</h2><p>Try another name, species, or observation year.</p><button type="button" onClick={reset}>Clear all filters</button></div>}
     </section>
 
     {selected && activeSighting && <div className="dialog-backdrop" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setSelectedId(null)}>
-      <section ref={dialogRef} className="turtle-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-        <header className="dialog-header"><div><span className={`species-kicker ${selected.species.toLowerCase()}`}>{selected.species} turtle</span><h2 id="dialog-title">{selected.name}</h2><p>{selected.sightings.length} encounters · {selected.firstYear}—{selected.lastYear}</p></div><button ref={closeRef} className="icon-button" type="button" onClick={() => setSelectedId(null)} aria-label="Close turtle profile">×</button></header>
+      <section ref={dialogRef} className={`turtle-dialog ${revealedIds.has(selected.id) ? "is-revealed" : "is-mystery"}`} role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <header className="dialog-header"><div><span className={`species-kicker ${selected.species.toLowerCase()}`}>{selected.species} turtle</span><h2 id="dialog-title">{revealedIds.has(selected.id) ? selected.name : "Mystery turtle"}</h2><p>{selected.sightings.length} encounters · {selected.firstYear}—{selected.lastYear}</p></div><div className="dialog-actions">{!revealedIds.has(selected.id) && <button className="reveal-button" type="button" onClick={() => revealTurtle(selected.id)}><span aria-hidden="true">✦</span>Reveal name</button>}<button ref={closeRef} className="icon-button" type="button" onClick={() => setSelectedId(null)} aria-label="Close turtle profile">×</button></div></header>
         <div className="sighting-picker" role="group" aria-label="Choose a sighting">{selected.sightings.map((sighting, index) => <button type="button" key={sighting.date} className={index === sightingIndex ? "active" : ""} onClick={() => setSightingIndex(index)}><strong>{sighting.year}</strong><span>{new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(`${sighting.date}T12:00:00`))}</span></button>)}</div>
         <div className="photo-comparison">{(["left", "right"] as const).map((side) => {
           const photo = activeSighting.photos[side];

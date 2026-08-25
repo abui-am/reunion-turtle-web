@@ -17,18 +17,18 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Reunion Turtles — Photographic Field Archive",
-  description: "Explore 84 identified green and hawksbill turtles through 336 photographic profiles documented from 2007 to 2024.",
+  title: "Who's That Turtle? — Reunion Turtles",
+  description: "Guess 84 identified green and hawksbill turtles from their photographic profiles, then reveal their names.",
   icons: { icon: "/turtles/Green/Taho/2023/Taho_2023_L.webp" },
   openGraph: {
-    title: "Reunion Turtles — Photographic Field Archive",
-    description: "Every profile tells a story. Browse 18 years of turtle observations from Réunion Island.",
+    title: "Who's That Turtle? — Reunion Turtles",
+    description: "Study the profile, make your guess, and reveal the turtle's name.",
     images: [{ url: "/og.png", width: 1536, height: 1024, alt: "Reunion Turtles photographic field archive" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Reunion Turtles — Photographic Field Archive",
-    description: "Every profile tells a story. Browse 18 years of turtle observations from Réunion Island.",
+    title: "Who's That Turtle? — Reunion Turtles",
+    description: "Study the profile, make your guess, and reveal the turtle's name.",
     images: ["/og.png"],
   },
 };
