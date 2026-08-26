@@ -1,4 +1,5 @@
 import Catalog from "./catalog";
+import Image from "next/image";
 import turtlesData from "./data/turtles.json";
 import type { Turtle } from "./types";
 
@@ -9,7 +10,7 @@ export default function Home() {
     <header className="site-header"><a className="brand" href="#top" aria-label="Reunion Turtles home"><span className="brand-mark" aria-hidden="true">RT</span><span>Reunion<br />Turtles</span></a><p>The shell-spotting<br />challenge</p><a className="source-link" href="https://www.kaggle.com/datasets/wildlifedatasets/amvrakikosturtles" target="_blank" rel="noreferrer noopener">Field archive ↗</a></header>
     <section className="hero" id="top">
       <div className="hero-copy"><p className="eyebrow"><span /> Turtle identity challenge</p><h1><span>Who&apos;s that</span><em>Turtle?</em></h1><p className="intro">Study the shell and scale patterns. Make your guess—then hit reveal to meet the turtle behind the silhouette!</p></div>
-      <div className="hero-mystery" aria-hidden="true"><div className="burst"><div className="turtle-silhouette"><span className="shell" /><span className="head" /><span className="flipper front-left" /><span className="flipper front-right" /><span className="flipper back-left" /><span className="flipper back-right" /></div><strong>?</strong></div></div>
+      <div className="hero-mystery" aria-hidden="true"><div className="burst"><div className="turtle-silhouette"><Image src="/turtle-silhouette.png" alt="" width={1036} height={808} priority /></div><strong>?</strong></div></div>
       <dl className="archive-stats" aria-label="Archive statistics"><div><dt>{turtles.length}</dt><dd>Turtles<br />to guess</dd></div><div><dt>{photoCount}</dt><dd>Profile<br />photographs</dd></div><div><dt>18</dt><dd>Years of<br />observations</dd></div></dl>
     </section>
     <Catalog turtles={turtles} />

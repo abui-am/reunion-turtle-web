@@ -19,5 +19,9 @@
 @media(max-width:1050px){.hero{grid-template-columns:1fr 1fr}.hero h1{font-size:clamp(58px,9vw,94px)}.burst{width:min(430px,43vw)}}
 @media(max-width:720px){.hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding-top:54px}.hero-copy{text-align:center}.eyebrow{justify-content:center}.hero h1{margin-inline:auto;font-size:clamp(58px,18vw,88px)}.hero h1 em{margin-left:0}.intro{margin-inline:auto}.burst{width:min(390px,84vw)}.archive-stats{grid-column:1}.archive-stats div{padding:13px 8px}.turtle-card{box-shadow:5px 5px 0 var(--quiz-blue)}.dialog-header{align-items:flex-start}.dialog-actions{flex-direction:column-reverse;align-items:flex-end}.dialog-actions .reveal-button{width:auto}.site-header{border-bottom-width:4px}}
 
+/* Use the photo-derived transparent silhouette in the hero. */
+.turtle-silhouette{width:78%;aspect-ratio:1036 / 808;transform:rotate(-8deg);filter:drop-shadow(7px 9px 0 rgba(4,31,70,.28))}
+.turtle-silhouette img{display:block;width:100%;height:100%;object-fit:contain}
+
 /* Keep the photographic clues visible while only the identity stays hidden. */
 .is-mystery .card-image img,.is-mystery .profile-photo>img{filter:none;transform:none}.mystery-mark{font-size:clamp(52px,5vw,78px);-webkit-text-stroke-width:3px;text-shadow:4px 4px 0 #082f68}
